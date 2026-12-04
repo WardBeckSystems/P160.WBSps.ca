@@ -83,12 +83,13 @@ function pairHtml(id: string): string {
   const dim = pods.online ? '' : ' wbs-dim';
   const n = (id.split('.')[1] ?? '');
   const own = podFlowId(id);
-  const pick = (k: 'in1' | 'in2') => {
-    const cur = p[k], lbl = k === 'in1' ? p.in1_label : p.in2_label;
+  const pick = (k: 'in1' | 'in2' | 'duck_in') => {
+    const cur = p[k], lbl = k === 'in1' ? p.in1_label : k === 'in2' ? p.in2_label : p.duck_in_label;
+    const name = k === 'in1' ? 'INPUT 1' : k === 'in2' ? 'INPUT 2' : 'DUCKER';
     const opts = racks.flows.filter((x) => x.id !== own)
       .map((x) => `<option value="${esc(x.id)}"${x.id === cur ? ' selected' : ''} title="${esc(`${x.domain} · ${x.channels} ch · ${x.rate / 1000} kHz`)}">${esc(x.label)} (${x.channels})</option>`).join('');
     const lost = cur && !racks.flows.some((x) => x.id === cur) ? `<option value="${esc(cur)}" selected>${esc(lbl || cur)}</option>` : '';
-    return `<select class="ir-rx-pick" data-pod-rx="${id}" data-pod-in="${k}" aria-label="${esc(`${id} ${k === 'in1' ? 'INPUT 1' : 'INPUT 2'} receives`)}"${pods.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the POD16s"'}><option value="">${pods.online ? (k === 'in1' ? 'INPUT 1 —' : 'INPUT 2 —') : 'no TAP'}</option>${lost}${opts}</select>`;
+    return `<select class="ir-rx-pick" data-pod-rx="${id}" data-pod-in="${k}" aria-label="${esc(`${id} ${name} receives`)}"${k === 'duck_in' ? ' title="DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)"' : ''}${pods.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the POD16s"'}><option value="">${pods.online ? `${name} —` : 'no TAP'}</option>${lost}${opts}</select>`;
   };
   const chans = p.channels || 2;
   const bars = (io: string) => `<div class="ir-mon-row" data-io="${io}">${Array.from({ length: chans }, (_, c) => `<i title="${esc(chName(c, chans))}"></i>`).join('')}</div>`;
@@ -103,7 +104,7 @@ function pairHtml(id: string): string {
       <div class="wbs-mod-grp ir-panel-grp${dim}">${panelHtml({ id }, POD16_PANEL, s)}</div>
     </section></div>`;
   const fader = `<div class="ir-slot p160-slot" data-rack-units="1">
-    <div class="wbs-mod-grp ir-rx p160-rx"><div class="ir-mon p160-mon${live ? '' : ' wbs-dim'}" data-pod-mon="${id}" title="INPUT 1, INPUT 2, OUTPUT: a bar per channel">${bars('in1')}${bars('in2')}${bars('out')}</div></div>
+    <div class="wbs-mod-grp ir-rx p160-rx p160-duck-rx${p.keyed ? ' p160-keyed' : ''}" data-pod-key="${id}">${pick('duck_in')}<div class="ir-mon p160-mon${live ? '' : ' wbs-dim'}" data-pod-mon="${id}" title="INPUT 1, INPUT 2, OUTPUT: a bar per channel">${bars('in1')}${bars('in2')}${bars('out')}</div></div>
     <section class="wbs-mod ir-mod p160-mod p160-fader-mod" data-pod-fader="${id}" aria-label="${esc(`POD16${n ? ` #${n}` : ''} fader`)}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>POD16</span></div>
       <div class="wbs-mod-does">Fader</div>
@@ -222,6 +223,8 @@ export class P160View {
         if (r) r.value = c;
       }
     });
+    // the DUCKER glows while its interrupt is lowering the program
+    this.el.querySelectorAll<HTMLElement>('[data-pod-key]').forEach((k) => k.classList.toggle('p160-keyed', pods.online && pods.of(k.dataset.podKey!).keyed));
     this.el.querySelectorAll<HTMLElement>('[data-pod-mon]').forEach((mon) => {
       const p = pods.of(mon.dataset.podMon!);
       mon.querySelectorAll<HTMLElement>('.ir-mon-row').forEach((row) => {

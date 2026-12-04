@@ -15,3 +15,7 @@
 .p160-pg .wr-mix-fader::-moz-range-thumb { width: 44px; height: 24px; }
 /* the plate fills the fader's box (a stage's `.meter-unit svg` would size it otherwise) */
 .p160-pg .wr-pg-plate { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; }
+/* the DUCKER under the fader (user, 2026-12-04: "ducker input"): its picker over the bars, lit while it interrupts */
+.p160-duck-rx { display: flex; flex-direction: column; }
+.p160-duck-rx .ir-mon.p160-mon { flex: 1 1 0; min-height: 0; height: auto; }
+.p160-duck-rx.p160-keyed .ir-rx-pick { box-shadow: 0 0 0 2px #22c55e, 0 0 8px rgba(34, 197, 94, 0.6); }

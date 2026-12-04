@@ -14,6 +14,8 @@ export interface Pod {
   id: string;
   in1: string; in2: string; in1_label: string; in2_label: string;
   mode: Mode; manual: boolean; select: 1 | 2; duck: boolean; fader: number | null; time_s: number;
+  /** the DUCKER: the interrupt flow (heard over the program, the program lowered while it talks), and whether it is now */
+  duck_in: string; duck_in_label: string; keyed: boolean; duck_in_dbfs: number[];
   /** each input's fader, 0 … 1 */
   faders: [number, number];
   gain_db: [number, number];
@@ -27,6 +29,7 @@ export interface Pod {
 /** What a POD16 is before the TAP has heard of it (the firmware's power-up: MANUAL, LOG FADE, INPUT 1). */
 export const fresh = (id: string): Pod => ({
   id, in1: '', in2: '', in1_label: '', in2_label: '', mode: 'log', manual: true, select: 1, duck: false, fader: null, time_s: 1,
+  duck_in: '', duck_in_label: '', keyed: false, duck_in_dbfs: [],
   faders: [1, 0], gain_db: [0, -120], fading: false, channels: 0, rate: 0, out_flow: null, out_label: null,
   in1_dbfs: [], in2_dbfs: [], out_dbfs: [], error: '',
 });
@@ -64,14 +67,14 @@ class Pods {
       this.busy = false;
     }
     // redraw when anything but the meters changed (the faders' positions move the caps and lamps, not the faces)
-    const shape = JSON.stringify(Object.values(this.pods).map((p) => [p.id, p.in1, p.in2, p.in1_label, p.in2_label, p.mode, p.manual, p.select, p.duck, p.time_s, p.channels, p.out_label, p.error]));
+    const shape = JSON.stringify(Object.values(this.pods).map((p) => [p.id, p.in1, p.in2, p.in1_label, p.in2_label, p.duck_in, p.duck_in_label, p.mode, p.manual, p.select, p.duck, p.time_s, p.channels, p.out_label, p.error]));
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
   of(id: string): Pod { return this.pods[id] ?? fresh(id); }
 
   /** Send a change; shown at once. Null, or why not. */
-  set(id: string, change: Partial<Record<'in1' | 'in2' | 'mode' | 'manual' | 'select' | 'duck' | 'fader' | 'time_s', unknown>>): string | null {
+  set(id: string, change: Partial<Record<'in1' | 'in2' | 'duck_in' | 'mode' | 'manual' | 'select' | 'duck' | 'fader' | 'time_s', unknown>>): string | null {
     if (!this.online) return 'no TAP';
     const p = (this.pods[id] ??= fresh(id));
     Object.assign(p, change);
