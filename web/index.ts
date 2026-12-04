@@ -16,6 +16,7 @@
 
 import { installKnobDefs, panelHtml, toT, fromT, type Panel, type PanelKnob } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
+import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { pods, podFlowId, type Mode, type Pod } from './pods';
 
 /** Five POD16s with their faders: POD16, POD16.2 … POD16.5. */
@@ -130,6 +131,7 @@ export class P160View {
     racks.watch(shown);
     this.render();
     this.el.addEventListener('click', (e) => this.click(e));
+    registerApiHover((el) => this.apiOf(el));
     this.el.addEventListener('change', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-pod-rx]');
       if (t) pods.set(t.dataset.podRx!, { [t.dataset.podIn!]: t.value });
@@ -159,6 +161,36 @@ export class P160View {
   private render(): void {
     if (this.dragging || this.held.size) return; // the knob or fader in the hand keeps its element
     this.el.innerHTML = `<div class="wbs-bay ir-bay p160-bay">${P160_IDS.map(pairHtml).join('')}</div>`;
+  }
+
+  /** What a POD16 control is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
+  private apiOf(el: Element): ApiTarget | null {
+    if (!this.el.contains(el)) return null;
+    const h = el as HTMLElement;
+    const id = h.dataset?.irMod ?? h.dataset?.podRx ?? h.dataset?.podFaderIn;
+    if (!id || !id.startsWith('POD16')) return null;
+    const p = pods.of(id);
+    const n = id.split('.')[1];
+    const module = `POD16${n ? ` #${n}` : ''} Stereo Audio Fader`;
+    const does = 'Two MXL receivers into one transmitter (wbs-pod-…): LOG / CROSS / V-FADE, CUT … 2 s, DUCK, a DUCKER interrupt';
+    const at = (key: string, value: unknown, shown: string, range: string, control: string): ApiTarget =>
+      ({ module, does, control, value: shown, range, method: 'POST', path: '/api/pods', body: { id, [key]: value }, read: `/api/pods → pods["${id}"].${key}` });
+    if (el.matches('select[data-pod-rx]')) {
+      const k = h.dataset.podIn as 'in1' | 'in2' | 'duck_in';
+      const name = k === 'in1' ? 'INPUT 1' : k === 'in2' ? 'INPUT 2' : 'DUCKER (interrupt)';
+      const lbl = k === 'in1' ? p.in1_label : k === 'in2' ? p.in2_label : p.duck_in_label;
+      return at(k, (el as HTMLSelectElement).value || '<flow id>', lbl || p[k] || 'nothing', 'any MXL flow: GET /api/racks/flows', name);
+    }
+    if (el.matches('input[data-pod-fader-in]')) {
+      return at('fader', +(+(el as HTMLInputElement).value).toFixed(3), p.fader === null ? 'the POD16 has it' : p.fader.toFixed(3), '0 (INPUT 1) … 1 (INPUT 2); null: back to the keys', 'FADER');
+    }
+    const key = h.dataset.irKey;
+    if (key === 'time_s') return at('time_s', +p.time_s.toFixed(3), FADE_TIME.fmt!(p.time_s), '0.01 … 2 s (log)', 'FADE TIME');
+    if (key === 'manual') return at('manual', !p.manual, String(p.manual), 'true | false', 'MANUAL');
+    if (key === 'mode') { const m = MODES[+(h.dataset.irVal ?? 0)]; return at('mode', m, p.mode, 'log | cross | v', `${m.toUpperCase()} FADE`); }
+    if (key === 'duck') return at('duck', !p.duck, String(p.duck), 'true | false (MANUAL on)', 'DUCK');
+    if (key === 'select') return at('select', +(h.dataset.irVal ?? 1), `INPUT ${p.select}`, '1 | 2 (MANUAL on)', `INPUT ${h.dataset.irVal ?? 1}`);
+    return null;
   }
 
   private click(e: Event): void {
