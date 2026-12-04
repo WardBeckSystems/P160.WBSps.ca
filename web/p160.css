@@ -11,6 +11,20 @@
 .p160-fader-grp { flex: 1 1 0; min-height: 0; display: flex; align-items: stretch; justify-content: center; padding: 6px 0; }
 .wr-pg.p160-pg { width: 72px; height: 100%; }
 .p160-pg .wr-pg-cap { width: 44px; height: 24px; top: calc(16% + 12px + (1 - var(--pos)) * (68% - 24px)); }
+/* the cap's face (user, 2026-12-04: "the fader caps to have the curves inwards and grips to this scale"): sides
+   curved in (a waist), fine grip ridges across it, the darker band of the index line in the middle; the theme's
+   --cap colours. The face is clipped, so the shadow comes from a drop-shadow on the cap around it. */
+.p160-pg .wr-pg-cap { background: none; border-radius: 0; box-shadow: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.65)); }
+.p160-pg .wr-pg-cap::before {
+  content: ''; position: absolute; inset: 0;
+  clip-path: path('M1 0 H43 Q45 0 44.4 2 Q37 12 44.4 22 Q45 24 43 24 H1 Q-1 24 -0.4 22 Q7 12 -0.4 2 Q-1 0 1 0 Z');
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent 14%, transparent 86%, rgba(0, 0, 0, 0.45)),
+    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)) center / 100% 4px no-repeat,
+    linear-gradient(var(--cap-line), var(--cap-line)) center / 100% 1px no-repeat,
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 1px, rgba(0, 0, 0, 0.35) 1px 2px, transparent 2px 3px),
+    linear-gradient(180deg, var(--cap-hi), var(--cap) 45%, var(--cap-lo));
+}
 .p160-pg .wr-mix-fader::-webkit-slider-thumb { width: 44px; height: 24px; }
 .p160-pg .wr-mix-fader::-moz-range-thumb { width: 44px; height: 24px; }
 /* the plate fills the fader's box (a stage's `.meter-unit svg` would size it otherwise) */
