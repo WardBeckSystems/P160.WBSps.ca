@@ -1,0 +1,25 @@
+# P160.WBSps.ca
+
+The P160 rack of the Ward-Beck XTM: five POD16 stereo audio faders, each with its fader beside it. Ten modules, one rack.
+
+The POD16 (Ward-Beck Systems, 1998|31, firmware POD16V101) is a unity-gain two-by-one stereo fader. Here it is two MXL
+receivers (INPUT 1, INPUT 2: any flow, 1 … 64 channels), the transition, and one MXL transmitter (`wbs-pod-pod16` …),
+as many channels as the wider input. The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap)
+does the audio (`apps/inserts/src/pods.rs`, `/api/pods`).
+
+| On the POD16 | |
+|---|---|
+| MANUAL | on: the INPUT keys select; off: they are locked out (the POD16 then follows its tallies) |
+| LOG · CROSS · V | the transition: linear dB cross fade, linear voltage cross fade, linear dB V-fade |
+| FADE TIME | CUT (10 ms) … 2SEC |
+| DUCK | a half-way fade: the other input up, the one on air half way down its law (LOG / V −24 dB, CROSS −6 dB); again: back |
+| INPUT 1 · INPUT 2 | fade to that input; the lamp over each is lit while that input is up |
+
+**FADER**, the side module: one long fader, INPUT 1 at the bottom, INPUT 2 at the top, on the POD16's law. Its cap
+rides the fade the POD16 makes; a hand on it takes the fade (a full throw in 10 ms at most), an INPUT key or DUCK
+hands it back (double-click the fader: the same).
+
+`web/index.ts` draws and drives the rack (the panel parts are the XTM's `src/modules/insert-rack.ts`), `web/pods.ts`
+polls the TAP, `web/p160.css` the fader.
+
+Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
