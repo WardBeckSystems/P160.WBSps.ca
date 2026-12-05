@@ -16,8 +16,13 @@ does the audio (`apps/inserts/src/pods.rs`, `/api/pods`).
 | INPUT 1 · INPUT 2 | fade to that input; the lamp over each is lit while that input is up |
 
 **FADER**, the side module: one long fader, INPUT 1 at the bottom, INPUT 2 at the top, on the POD16's law. Its cap
-rides the fade the POD16 makes; a hand on it takes the fade (a full throw in 10 ms at most), an INPUT key or DUCK
-hands it back (double-click the fader: the same).
+(narrow, curved-in sides, fine grips) rides the fade the POD16 makes; a hand on it takes the fade (a full throw in
+10 ms at most), an INPUT key or DUCK hands it back (double-click the fader: the same). Under it the DUCKER, a third
+receiver: an interrupt heard over the program; while it has signal the program on air goes half way down its law
+(down in CUT, back up in the FADE TIME), and the DUCKER glows. Under that a bar per channel: INPUT 1, INPUT 2, OUTPUT.
+
+Rest the pointer on a control: its card gives the module, the value, the range and the `/api/pods` call that sets it.
+Without the TAP the modules are dim. The rack polls and draws only while it is on screen.
 
 `web/index.ts` draws and drives the rack (the panel parts are the XTM's `src/modules/insert-rack.ts`), `web/pods.ts`
 polls the TAP, `web/p160.css` the fader.
