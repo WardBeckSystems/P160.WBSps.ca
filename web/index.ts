@@ -14,7 +14,7 @@
  * The TAP does the audio (apps/inserts pods.rs → /api/pods, flows wbs-pod-pod16 …); without it the modules are dim.
  */
 
-import { installKnobDefs, panelHtml, toT, fromT, type Panel, type PanelKnob } from '../../src/modules/insert-rack';
+import { installKnobDefs, panelHtml, toT, fromT, rxScrew, rxSlotOpen, rxScrewClick, type Panel, type PanelKnob } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
 import { shownFrames, putVar } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
@@ -96,16 +96,18 @@ function pairHtml(id: string): string {
   const chans = p.channels || 2;
   const bars = (io: string) => `<div class="ir-mon-row" data-io="${io}">${Array.from({ length: chans }, (_, c) => `<i title="${esc(chName(c, chans))}"></i>`).join('')}</div>`;
   const s = { manual: p.manual, mode: MODES.indexOf(p.mode), select: p.select, duck: p.duck, time_s: p.time_s };
-  const pod = `<div class="ir-slot p160-slot" data-rack-units="1">
+  // the receivers hidden in the module's bottom screw, as on the insert racks (src/modules/insert-rack.ts)
+  const said = p.error || [p.in1_label, p.in2_label].filter(Boolean).join(' · ') || (pods.online ? 'receiving nothing' : 'needs the Ward-Beck Audio Tap');
+  const pod = `<div class="ir-slot p160-slot${rxSlotOpen(id)}" data-rack-units="1">
     <div class="wbs-mod-grp ir-rx p160-rx" data-title="RECEIVERS">${pick('in1')}${pick('in2')}
       <div class="ir-tx${p.error ? ' ir-tx-err' : ''}" title="${esc(p.error || (p.out_flow ? `transmits ${p.out_flow}` : ''))}">${esc(p.error || p.out_label || '')}</div>
-    </div>
+    </div>${rxScrew(id, said, !!p.error)}
     <section class="wbs-mod ir-mod p160-mod" data-pod="${id}" aria-label="${esc(`POD16${n ? ` #${n}` : ''} Stereo Audio Fader`)}" title="POD16 Stereo Audio Fader (1998|31)">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>POD16</span></div>
       <div class="wbs-mod-does">Stereo Audio Fader</div>
       <div class="wbs-mod-grp ir-panel-grp${dim}">${panelHtml({ id }, POD16_PANEL, s)}</div>
     </section></div>`;
-  const fader = `<div class="ir-slot p160-slot" data-rack-units="1">
+  const fader = `<div class="ir-slot p160-slot${rxSlotOpen(`${id}.duck`)}" data-rack-units="1">${rxScrew(`${id}.duck`, `DUCKER ${p.duck_in_label || 'nothing'}`)}
     <div class="wbs-mod-grp ir-rx p160-rx p160-duck-rx${p.keyed ? ' p160-keyed' : ''}" data-pod-key="${id}">${pick('duck_in')}<div class="ir-mon p160-mon${live ? '' : ' wbs-dim'}" data-pod-mon="${id}" title="INPUT 1, INPUT 2, OUTPUT: a bar per channel">${bars('in1')}${bars('in2')}${bars('out')}</div></div>
     <section class="wbs-mod ir-mod p160-mod p160-fader-mod" data-pod-fader="${id}" aria-label="${esc(`POD16${n ? ` #${n}` : ''} fader`)}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>POD16</span></div>
@@ -203,6 +205,7 @@ export class P160View {
   }
 
   private click(e: Event): void {
+    if (rxScrewClick(e)) return;
     const t = (e.target as HTMLElement).closest<HTMLElement>('button[data-ir-mod]');
     if (!t) return;
     const id = t.dataset.irMod!, key = t.dataset.irKey!, p = pods.of(id);
