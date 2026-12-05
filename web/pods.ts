@@ -7,6 +7,8 @@
  * the TAP's word on it.
  */
 
+import { ShownTimer } from '../../src/modules/visible-loop';
+
 const DAEMON = 'http://localhost:8467';
 
 export type Mode = 'log' | 'cross' | 'v';
@@ -40,18 +42,19 @@ export const podFlowId = (id: string) => `wbs-pod-${id.toLowerCase().replace('.'
 class Pods {
   pods: Record<string, Pod> = {};
   online = false;
+  /** counts the TAP's answers (a view draws its lamps and meters again only when this moved) */
+  stamp = 0;
   private listeners = new Set<() => void>();
   private shape = '';
-  private timer = 0;
+  /** while a view watching shows (lazy: nothing while none does) */
+  private timer = new ShownTimer(100, () => void this.poll());
   private busy = false;
 
   onChange(cb: () => void): () => void { this.listeners.add(cb); return () => this.listeners.delete(cb); }
   private emit(): void { this.listeners.forEach((cb) => cb()); }
 
-  watch(visible: () => boolean): void {
-    if (this.timer) return;
-    this.timer = window.setInterval(() => { if (visible()) void this.poll(); }, 100);
-  }
+  /** Poll while el (a view of this) is on screen; more than one view may watch */
+  watch(el: Element): void { this.timer.watch(el); }
 
   private async poll(): Promise<void> {
     if (this.busy) return;
@@ -60,8 +63,9 @@ class Pods {
       const d = await (await fetch(`${DAEMON}/api/pods`, { cache: 'no-store' })).json();
       this.pods = d.pods ?? {};
       this.online = true;
+      this.stamp++;
     } catch {
-      if (this.online) { this.online = false; this.pods = {}; this.shape = ''; this.emit(); }
+      if (this.online) { this.online = false; this.stamp++; this.pods = {}; this.shape = ''; this.emit(); }
       return;
     } finally {
       this.busy = false;
@@ -79,8 +83,9 @@ class Pods {
     const p = (this.pods[id] ??= fresh(id));
     Object.assign(p, change);
     if ('select' in change || 'duck' in change) p.fader = null;
+    this.stamp++; // shown at once
     void fetch(`${DAEMON}/api/pods`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...change }) })
-      .then(async (r) => { if (r.ok) this.pods[id] = await r.json(); })
+      .then(async (r) => { if (r.ok) { this.pods[id] = await r.json(); this.stamp++; } })
       .catch(() => {})
       .finally(() => { this.shape = ''; void this.poll(); });
     return null;

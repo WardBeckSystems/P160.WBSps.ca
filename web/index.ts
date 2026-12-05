@@ -16,6 +16,7 @@
 
 import { installKnobDefs, panelHtml, toT, fromT, type Panel, type PanelKnob } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
+import { shownFrames, putVar } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { pods, podFlowId, type Mode, type Pod } from './pods';
 
@@ -120,15 +121,18 @@ function pairHtml(id: string): string {
 export class P160View {
   private dragging = false;
   private held = new Set<string>();
+  /** what the lamps last drew from: the client's answer count, the rack's element */
+  private stamp = -1;
+  private drawn: Element | null = null;
   constructor(private el: HTMLElement) {}
 
   build(): this {
     installKnobDefs();
-    const shown = () => this.el.offsetParent !== null;
+    const seen = this.el; // lazy: polled and drawn only while on screen
     pods.onChange(() => this.render());
-    pods.watch(shown);
+    pods.watch(seen);
     racks.onChange(() => this.render()); // the flows the receivers offer
-    racks.watch(shown);
+    racks.watch(seen);
     this.render();
     this.el.addEventListener('click', (e) => this.click(e));
     registerApiHover((el) => this.apiOf(el));
@@ -153,8 +157,13 @@ export class P160View {
     });
     this.el.addEventListener('pointerdown', (e) => this.drag(e));
     this.el.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
-    const tick = () => { requestAnimationFrame(tick); if (shown()) this.paint(); };
-    tick();
+    // lazy: a frame loop only while on screen, and it draws only when the TAP said something new (or the rack was drawn again)
+    shownFrames(seen, () => {
+      if (pods.stamp === this.stamp && this.el.firstElementChild === this.drawn) return;
+      this.stamp = pods.stamp;
+      this.drawn = this.el.firstElementChild;
+      this.paint();
+    });
     return this;
   }
 
@@ -263,7 +272,7 @@ export class P160View {
         const dbs = row.dataset.io === 'in1' ? p.in1_dbfs : row.dataset.io === 'in2' ? p.in2_dbfs : p.out_dbfs;
         row.querySelectorAll<HTMLElement>('i').forEach((b, c) => {
           const db = dbs?.[c] ?? -120;
-          b.style.setProperty('--h', barH(db));
+          putVar(b, '--h', barH(db));
           b.classList.toggle('hot', db > -12 && db <= -3);
           b.classList.toggle('over', db > -3);
         });
