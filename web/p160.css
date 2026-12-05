@@ -10,7 +10,7 @@
 /* the fader: as long as the module allows, the AMS-81's P&G slot and cap (WebRouter web-router.css .wr-pg) */
 .p160-fader-grp { flex: 1 1 0; min-height: 0; display: flex; align-items: stretch; justify-content: center; padding: 6px 0; }
 .wr-pg.p160-pg { width: 72px; height: 100%; }
-.p160-pg .wr-pg-cap { width: 44px; height: 24px; top: calc(16% + 12px + (1 - var(--pos)) * (68% - 24px)); }
+.p160-pg .wr-pg-cap { width: 32px; /* narrower (user, 2026-12-04) */ height: 24px; top: calc(16% + 12px + (1 - var(--pos)) * (68% - 24px)); }
 /* the cap's face (user, 2026-12-04: "the fader caps to have the curves inwards and grips to this scale"): sides
    curved in (a waist), fine grip ridges across it, the darker band of the index line in the middle; the theme's
    --cap colours. The face is clipped, so the shadow comes from a drop-shadow on the cap around it. */
