@@ -24,7 +24,8 @@ receiver: an interrupt heard over the program; while it has signal the program o
 Rest the pointer on a control: its card gives the module, the value, the range and the `/api/pods` call that sets it.
 Without the TAP the modules are dim. The rack polls and draws only while it is on screen.
 
-`web/index.ts` draws and drives the rack (the panel parts are the XTM's `src/modules/insert-rack.ts`), `web/pods.ts`
-polls the TAP, `web/p160.css` the fader.
+One file per module: `web/POD16.ts` (the POD16), `web/FADER.ts` (its fader, the DUCKER and the bars); `web/kit.ts`
+the parts they share. `web/index.ts` assembles and drives the rack (the panel parts are the XTM's
+`src/modules/insert-rack.ts`), `web/pods.ts` polls the TAP, `web/p160.css` the fader.
 
 Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
