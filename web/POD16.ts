@@ -35,8 +35,10 @@ const POD16_PANEL: Panel = {
     { kind: 'led', label: 'INPUT 2 up', at: [30.6, 25], colour: 'red', meter: 'in2' },
     { kind: 'push', key: 'select', label: 'INPUT 1', at: [10, 15], d: 9, colour: 'red', value: 1 },
     { kind: 'push', key: 'select', label: 'INPUT 2', at: [30.6, 15], d: 9, colour: 'red', value: 2 },
-    { kind: 'text', at: [10, 7.5], s: 'INPUT 1', size: 2.1 },
-    { kind: 'text', at: [30.6, 7.5], s: 'INPUT 2', size: 2.1 },
+    // INPUT 1 / 2: what each receives, a red selector where the legend was (user, 2026-12-06: "actually they should
+    // be red selectors")
+    { kind: 'html', key: 'in1', at: [10, 6.8], w: 19 },
+    { kind: 'html', key: 'in2', at: [30.6, 6.8], w: 19 },
   ],
 };
 
@@ -50,13 +52,13 @@ export function pod16Html(id: string): string {
   // the receivers hidden in the module's bottom screw, as on the insert racks (src/modules/insert-rack.ts)
   const said = p.error || [p.in1_label, p.in2_label].filter(Boolean).join(' · ') || (pods.online ? 'receiving nothing' : 'needs the Ward-Beck Audio Tap');
   const pod = `<div class="ir-slot p160-slot${rxSlotOpen(id)}" data-rack-units="1">
-    <div class="wbs-mod-grp ir-rx p160-rx" data-title="RECEIVERS">${pick('in1')}${pick('in2')}
+    <div class="wbs-mod-grp ir-rx p160-rx" data-title="RECEIVERS">
       <div class="ir-tx${p.error ? ' ir-tx-err' : ''}" title="${esc(p.error || (p.out_flow ? `transmits ${p.out_flow}` : ''))}">${esc(p.error || p.out_label || '')}</div>
     </div>${rxScrew(id, said, !!p.error)}
     <section class="wbs-mod ir-mod p160-mod" data-pod="${id}" aria-label="${esc(`POD16${n ? ` #${n}` : ''} Stereo Audio Fader`)}" title="POD16 Stereo Audio Fader (1998|31)">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>POD16</span></div>
       <div class="wbs-mod-does">Stereo Audio Fader</div>
-      <div class="wbs-mod-grp ir-panel-grp${dim}">${panelHtml({ id }, POD16_PANEL, s)}</div>
+      <div class="wbs-mod-grp ir-panel-grp${dim}">${panelHtml({ id }, POD16_PANEL, s, { in1: pick('in1'), in2: pick('in2') })}</div>
     </section></div>`;
   return pod;
 }
