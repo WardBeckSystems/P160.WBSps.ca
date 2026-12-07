@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * The P160 rack's POD16s, run by the Ward-Beck Audio Tap (apps/inserts pods.rs, /api/pods): two MXL receivers, the
  * transition, one MXL transmitter (wbs-pod-<id>), as many channels as the wider input.

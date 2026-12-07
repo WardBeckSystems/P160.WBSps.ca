@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /** The P160 rack's POD16 Stereo Audio Fader (1998|31, firmware POD16V101): MANUAL, LOG / CROSS / V, FADE TIME, DUCK, INPUT 1 / 2. */
 
 import { panelHtml, rxScrew, rxSlotOpen, type Panel, type PanelKnob } from '../../src/modules/insert-rack';
