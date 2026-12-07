@@ -2,6 +2,7 @@
 /** The P160 rack's FADER, the POD16's side module: one long fader, INPUT 1 at the bottom, INPUT 2 at the top; the DUCKER and the bars under it. */
 
 import { rxScrew, rxSlotOpen } from '../../src/modules/insert-rack';
+import { maskingTape, tapeStore } from '../../src/modules/masking-tape';
 import { pods, type Pod } from './pods';
 import { esc, rxPick } from './kit';
 
@@ -22,14 +23,10 @@ const FADER_PLATE = (() => {
     + `</svg>`;
 })();
 
-/** The scribble strips' names (user, 2026-12-06: "POD 16 needs a yellow name at the bottom like a scribble strip"): by
- *  POD16, kept in this browser; none: the POD16's number. A click writes on it (index.ts tape). */
-const TAPES_KEY = 'xtm.p160.tapes';
-export const tapes: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(TAPES_KEY) ?? '{}') ?? {}; } catch { return {}; } })();
-export const setTape = (id: string, v: string) => {
-  if (v) tapes[id] = v; else delete tapes[id];
-  try { localStorage.setItem(TAPES_KEY, JSON.stringify(tapes)); } catch {}
-};
+/** The scribble strips (user, 2026-12-06: "POD 16 needs a yellow name at the bottom like a scribble strip"; 2026-12-07:
+ *  "randomly torn piece of MASKING TAPE"): by POD16, kept in this browser; none: the POD16's number. A click writes,
+ *  colours or draws on it (index.ts, the XTM's src/modules/masking-tape.ts). */
+export const tapes = tapeStore('xtm.p160');
 export const tapeDefault = (id: string) => id.split('.')[1] ?? '1';
 
 /** One POD16's fader: a slot with the DUCKER and the bars under it. */
@@ -50,7 +47,7 @@ export function faderHtml(id: string): string {
         <div class="wr-pg p160-pg" style="--pos:${capOf(p).toFixed(3)}">${FADER_PLATE}<span class="wr-pg-cap" aria-hidden="true"></span>
           <input type="range" class="wr-mix-fader" data-pod-fader-in="${id}" min="0" max="1" step="0.001" value="${capOf(p).toFixed(3)}" aria-label="${esc(`${id} fader: INPUT 1 at the bottom, INPUT 2 at the top`)}" title="INPUT 1 at the bottom, INPUT 2 at the top (double-click: back to the POD16's keys)"${pods.online ? '' : ' disabled'}></div>
       </div>
-      <div class="p160-tape" data-p160-tape="${id}" data-num="${esc(tapeDefault(id))}" role="button" tabindex="0" title="Click: write a name">${esc(tapes[id] ?? tapeDefault(id))}</div>
+      ${maskingTape(tapes, id, tapeDefault(id), { cls: 'p160-tape' })}
     </section></div>`;
   return fader;
 }

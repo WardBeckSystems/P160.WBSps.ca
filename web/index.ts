@@ -21,7 +21,8 @@ import { shownFrames, putVar } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { pods } from './pods';
 import { MODES, FADE_TIME, pod16Html } from './POD16';
-import { capOf, faderHtml, tapes, setTape, tapeDefault } from './FADER';
+import { capOf, faderHtml, tapes } from './FADER';
+import { editTape, tapeBusy } from '../../src/modules/masking-tape';
 
 /** Five POD16s with their faders: POD16, POD16.2 … POD16.5. */
 export const P160_IDS = [1, 2, 3, 4, 5].map((n) => (n === 1 ? 'POD16' : `POD16.${n}`));
@@ -81,6 +82,7 @@ export class P160View {
   }
 
   private render(): void {
+    if (tapeBusy(this.el)) return;
     if (this.dragging || this.held.size) return; // the knob or fader in the hand keeps its element
     this.el.innerHTML = `<div class="wbs-bay ir-bay p160-bay">${P160_IDS.map(pairHtml).join('')}</div>`;
   }
@@ -128,31 +130,13 @@ export class P160View {
     this.render();
   }
 
-  /** The fader's scribble strip clicked: written on in place; Enter (or clicking away) keeps it, Escape leaves it. */
+  /** The fader's tape clicked: written, coloured or drawn on in place (src/modules/masking-tape.ts). */
   private tape(e: Event): boolean {
-    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-p160-tape]');
+    const t = (e.target as HTMLElement).closest<HTMLElement>('.p160-tape[data-mtape]');
     if (!t) return false;
     e.preventDefault();
     e.stopPropagation();
-    if (t.querySelector('input')) return true;
-    const id = t.dataset.p160Tape!;
-    const inp = document.createElement('input');
-    inp.className = 'p160-tape-in';
-    inp.value = tapes[id] ?? '';
-    inp.placeholder = t.dataset.num ?? '';
-    inp.maxLength = 8;
-    inp.setAttribute('aria-label', `${id} name`);
-    t.replaceChildren(inp);
-    inp.focus();
-    let done = false;
-    const end = (keep: boolean) => {
-      if (done) return;
-      done = true;
-      if (keep) setTape(id, inp.value.trim());
-      t.textContent = tapes[id] ?? tapeDefault(id);
-    };
-    inp.addEventListener('keydown', (k) => { k.stopPropagation(); if (k.key === 'Enter') end(true); else if (k.key === 'Escape') end(false); });
-    inp.addEventListener('blur', () => end(true));
+    editTape(t, tapes, () => this.render(), 8);
     return true;
   }
 
