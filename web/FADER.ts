@@ -22,6 +22,16 @@ const FADER_PLATE = (() => {
     + `</svg>`;
 })();
 
+/** The scribble strips' names (user, 2026-12-06: "POD 16 needs a yellow name at the bottom like a scribble strip"): by
+ *  POD16, kept in this browser; none: the POD16's number. A click writes on it (index.ts tape). */
+const TAPES_KEY = 'xtm.p160.tapes';
+export const tapes: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(TAPES_KEY) ?? '{}') ?? {}; } catch { return {}; } })();
+export const setTape = (id: string, v: string) => {
+  if (v) tapes[id] = v; else delete tapes[id];
+  try { localStorage.setItem(TAPES_KEY, JSON.stringify(tapes)); } catch {}
+};
+export const tapeDefault = (id: string) => id.split('.')[1] ?? '1';
+
 /** One POD16's fader: a slot with the DUCKER and the bars under it. */
 export function faderHtml(id: string): string {
   const p = pods.of(id);
@@ -40,6 +50,7 @@ export function faderHtml(id: string): string {
         <div class="wr-pg p160-pg" style="--pos:${capOf(p).toFixed(3)}">${FADER_PLATE}<span class="wr-pg-cap" aria-hidden="true"></span>
           <input type="range" class="wr-mix-fader" data-pod-fader-in="${id}" min="0" max="1" step="0.001" value="${capOf(p).toFixed(3)}" aria-label="${esc(`${id} fader: INPUT 1 at the bottom, INPUT 2 at the top`)}" title="INPUT 1 at the bottom, INPUT 2 at the top (double-click: back to the POD16's keys)"${pods.online ? '' : ' disabled'}></div>
       </div>
+      <div class="p160-tape" data-p160-tape="${id}" data-num="${esc(tapeDefault(id))}" role="button" tabindex="0" title="Click: write a name">${esc(tapes[id] ?? tapeDefault(id))}</div>
     </section></div>`;
   return fader;
 }

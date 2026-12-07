@@ -21,7 +21,7 @@ import { shownFrames, putVar } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { pods } from './pods';
 import { MODES, FADE_TIME, pod16Html } from './POD16';
-import { capOf, faderHtml } from './FADER';
+import { capOf, faderHtml, tapes, setTape, tapeDefault } from './FADER';
 
 /** Five POD16s with their faders: POD16, POD16.2 … POD16.5. */
 export const P160_IDS = [1, 2, 3, 4, 5].map((n) => (n === 1 ? 'POD16' : `POD16.${n}`));
@@ -117,6 +117,7 @@ export class P160View {
 
   private click(e: Event): void {
     if (rxScrewClick(e)) return;
+    if (this.tape(e)) return;
     const t = (e.target as HTMLElement).closest<HTMLElement>('button[data-ir-mod]');
     if (!t) return;
     const id = t.dataset.irMod!, key = t.dataset.irKey!, p = pods.of(id);
@@ -125,6 +126,34 @@ export class P160View {
     else if (key === 'duck') { if (p.manual) pods.set(id, { duck: !p.duck }); }
     else if (key === 'select') { if (p.manual) pods.set(id, { select: +t.dataset.irVal! }); }
     this.render();
+  }
+
+  /** The fader's scribble strip clicked: written on in place; Enter (or clicking away) keeps it, Escape leaves it. */
+  private tape(e: Event): boolean {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-p160-tape]');
+    if (!t) return false;
+    e.preventDefault();
+    e.stopPropagation();
+    if (t.querySelector('input')) return true;
+    const id = t.dataset.p160Tape!;
+    const inp = document.createElement('input');
+    inp.className = 'p160-tape-in';
+    inp.value = tapes[id] ?? '';
+    inp.placeholder = t.dataset.num ?? '';
+    inp.maxLength = 8;
+    inp.setAttribute('aria-label', `${id} name`);
+    t.replaceChildren(inp);
+    inp.focus();
+    let done = false;
+    const end = (keep: boolean) => {
+      if (done) return;
+      done = true;
+      if (keep) setTape(id, inp.value.trim());
+      t.textContent = tapes[id] ?? tapeDefault(id);
+    };
+    inp.addEventListener('keydown', (k) => { k.stopPropagation(); if (k.key === 'Enter') end(true); else if (k.key === 'Escape') end(false); });
+    inp.addEventListener('blur', () => end(true));
+    return true;
   }
 
   private turn(knob: HTMLElement, t: number): void {
