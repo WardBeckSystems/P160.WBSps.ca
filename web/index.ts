@@ -136,7 +136,7 @@ export class P160View {
     if (!t) return false;
     e.preventDefault();
     e.stopPropagation();
-    editTape(t, tapes, () => this.render(), 8);
+    editTape(t, tapes, () => this.render(), 16);
     return true;
   }
 
