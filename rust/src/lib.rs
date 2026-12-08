@@ -567,7 +567,7 @@ pub const P160: [&str; 5] = ["POD16", "POD16.2", "POD16.3", "POD16.4", "POD16.5"
 pub fn start() {
     restore();
     // an input with nothing picked: the M7886 announcers feed them, two to a POD16 (user, 2026-12-06: "all the
-    // announcers should feed this by default"): POD16 announcers 1 + 2, POD16.2 3 + 4 … POD16.4 7 + 8 (apps/coms
+    // announcers should feed this by default"): POD16 announcers 1 + 2, POD16.2 3 + 4 … POD16.4 7 + 8 (COMS.WBSps.ca/rust
     // wbs-coms-mic<n>); one picked stays as picked
     for (k, id) in P160.iter().enumerate().take(4) {
         if let Ok(p) = pod(id) {
