@@ -3,6 +3,7 @@
 
 import { rxScrew, rxSlotOpen } from '../../src/modules/insert-rack';
 import { maskingTape, tapeStore } from '../../src/modules/masking-tape';
+import { PG_CAP } from '../../src/modules/pg-fader';
 import { pods, type Pod } from './pods';
 import { esc, rxPick } from './kit';
 
@@ -12,16 +13,10 @@ const chName = (c: number, n: number) => LAYOUTS[n]?.[c] ?? `${c + 1}`;
 /** Where the fader's cap sits (0: INPUT 1 … 1: INPUT 2): the hand's place, or where the POD16's fade is. */
 export const capOf = (p: Pod) => p.fader ?? (p.faders[1] + (1 - p.faders[0])) / 2;
 
-/** The fader's plate: the slot, 2 at the top, 1 at the bottom, ticks every tenth, the half-way line. */
-const FADER_PLATE = (() => {
-  const top = 120, bot = 630, th = 30, y = (t: number) => top + th + (1 - t) * (bot - top - 2 * th);
-  const ticks = Array.from({ length: 11 }, (_, i) => `<line x1="${i % 5 ? 52 : 44}" x2="72" y1="${y(i / 10)}" y2="${y(i / 10)}"/><line x1="87" x2="${i % 5 ? 107 : 115}" y1="${y(i / 10)}" y2="${y(i / 10)}"/>`).join('');
-  return `<svg class="wr-pg-plate" viewBox="0 0 159 750" preserveAspectRatio="none" aria-hidden="true">`
-    + `<rect x="74" y="${top}" width="11" height="${bot - top}" rx="5.5" fill="#000"/>`
-    + `<g stroke="#d6d6d6" stroke-width="2">${ticks}</g>`
-    + `<g fill="#d6d6d6" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" text-anchor="middle"><text x="79.5" y="${top - 22}">2</text><text x="79.5" y="${bot + 48}">1</text></g>`
-    + `</svg>`;
-})();
+/** The fader's scale: 2 at the top, 1 at the bottom, a tick every tenth both sides of the slot, longer at the ends and
+ *  half-way; the slot and cap the M470F's (src/modules/pg-fader.ts; user, 2026-12-07: "these faders should be the same") */
+const FADER_SCALE = `<span class="pgf-scale" aria-hidden="true"><b style="--at:1">2</b><b style="--at:0">1</b></span>`
+  + `<span class="p160-ticks" aria-hidden="true">${Array.from({ length: 11 }, (_, i) => `<i style="--at:${i / 10}"${i % 5 ? '' : ' class="p160-tick-long"'}></i>`).join('')}</span>`;
 
 /** The scribble strips (user, 2026-12-06: "POD 16 needs a yellow name at the bottom like a scribble strip"; 2026-12-07:
  *  "randomly torn piece of MASKING TAPE"): by POD16, kept in this browser; none: the POD16's number. A click writes,
@@ -44,8 +39,8 @@ export function faderHtml(id: string): string {
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>POD16</span></div>
       <div class="wbs-mod-does">Fader</div>
       <div class="wbs-mod-grp p160-fader-grp${dim}">
-        <div class="wr-pg p160-pg" style="--pos:${capOf(p).toFixed(3)}">${FADER_PLATE}<span class="wr-pg-cap" aria-hidden="true"></span>
-          <input type="range" class="wr-mix-fader" data-pod-fader-in="${id}" min="0" max="1" step="0.001" value="${capOf(p).toFixed(3)}" aria-label="${esc(`${id} fader: INPUT 1 at the bottom, INPUT 2 at the top`)}" title="INPUT 1 at the bottom, INPUT 2 at the top (double-click: back to the POD16's keys)"${pods.online ? '' : ' disabled'}></div>
+        <div class="pgf p160-pg" style="--pos:${capOf(p).toFixed(3)}">${FADER_SCALE}<i class="pgf-slot" aria-hidden="true"></i>${PG_CAP}
+          <input type="range" class="pgf-range" data-pod-fader-in="${id}" min="0" max="1" step="0.001" value="${capOf(p).toFixed(3)}" aria-label="${esc(`${id} fader: INPUT 1 at the bottom, INPUT 2 at the top`)}" title="INPUT 1 at the bottom, INPUT 2 at the top (double-click: back to the POD16's keys)"${pods.online ? '' : ' disabled'}></div>
       </div>
       ${maskingTape(tapes, id, tapeDefault(id), { cls: 'p160-tape' })}
     </section></div>`;

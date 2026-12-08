@@ -21,6 +21,7 @@ import { shownFrames, putVar } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { pods } from './pods';
 import { MODES, FADE_TIME, pod16Html } from './POD16';
+import { installPgDefs } from '../../src/modules/pg-fader';
 import { capOf, faderHtml, tapes } from './FADER';
 import { editTape, tapeBusy } from '../../src/modules/masking-tape';
 
@@ -59,7 +60,7 @@ export class P160View {
       if (!t) return;
       const id = t.dataset.podFaderIn!;
       this.held.add(id);
-      t.closest<HTMLElement>('.wr-pg')?.style.setProperty('--pos', t.value);
+      t.closest<HTMLElement>('.pgf')?.style.setProperty('--pos', t.value);
       pods.set(id, { fader: +t.value });
     });
     const letGo = (e: Event) => { const t = (e.target as HTMLElement).closest<HTMLInputElement>('input[data-pod-fader-in]'); if (t) this.held.delete(t.dataset.podFaderIn!); };
@@ -84,6 +85,7 @@ export class P160View {
   private render(): void {
     if (tapeBusy(this.el)) return;
     if (this.dragging || this.held.size) return; // the knob or fader in the hand keeps its element
+    installPgDefs();
     this.el.innerHTML = `<div class="wbs-bay ir-bay p160-bay">${P160_IDS.map(pairHtml).join('')}</div>`;
   }
 
@@ -184,7 +186,7 @@ export class P160View {
       const id = m.dataset.podFader!;
       if (this.held.has(id)) return;
       const c = capOf(pods.of(id)).toFixed(3);
-      const pg = m.querySelector<HTMLElement>('.wr-pg');
+      const pg = m.querySelector<HTMLElement>('.pgf');
       if (pg && pg.style.getPropertyValue('--pos') !== c) {
         pg.style.setProperty('--pos', c);
         const r = m.querySelector<HTMLInputElement>('input');
