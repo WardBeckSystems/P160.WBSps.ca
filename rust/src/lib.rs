@@ -503,7 +503,7 @@ fn worker(id: &str, p: &Shared, stop: &AtomicBool) {
 /// The output of a POD16 that receives nothing: two channels at 48 kHz.
 fn open_silent(id: &str, p: &Shared) {
     let e = engine();
-    let f = Arc::new(MxlFlow::new(&e.shm_base_dir(), &e.domain_id(), &out_flow_id(id), &format!("{id} Stereo Audio Fader"), 48000, 2, 48000 * RING_S, 256, "rack"));
+    let f = Arc::new(MxlFlow::new(&e.shm_base_dir(), &e.domain_id(), &out_flow_id(id), &format!("{id} AutoFader"), 48000, 2, 48000 * RING_S, 256, "rack"));
     wbs_mxl::register_flow(f.clone());
     let mut g = lock(p);
     g.channels = 2;
@@ -528,7 +528,7 @@ fn open_out(id: &str, p: &Shared, ins: &[In]) {
     }
     close_out(p);
     let e = engine();
-    let label = format!("{id} Stereo Audio Fader");
+    let label = format!("{id} AutoFader");
     let f = Arc::new(MxlFlow::new(&e.shm_base_dir(), &e.domain_id(), &out_flow_id(id), &label, rate, ch, rate as usize * RING_S, 256, "rack"));
     wbs_mxl::register_flow(f.clone());
     wbs_log::info("pods", &format!("{id}: writing {} ({ch} ch, {rate} Hz)", f.flow_id));

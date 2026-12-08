@@ -1,5 +1,5 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
-/** The P160 rack's POD16 Stereo Audio Fader (1998|31, firmware POD16V101): MANUAL, LOG / CROSS / V, FADE TIME, DUCK, INPUT 1 / 2. */
+/** The P160 rack's POD16 AutoFader (user, 2026-12-07: "this should be called AutoFader"; the stereo audio fader of 1998|31, firmware POD16V101): MANUAL, LOG / CROSS / V, FADE TIME, DUCK, INPUT 1 / 2. */
 
 import { panelHtml, rxScrew, rxSlotOpen, type Panel, type PanelKnob } from '../../src/modules/insert-rack';
 import { pods, type Mode } from './pods';
@@ -55,9 +55,9 @@ export function pod16Html(id: string): string {
     <div class="wbs-mod-grp ir-rx p160-rx" data-title="RECEIVERS">
       <div class="ir-tx${p.error ? ' ir-tx-err' : ''}" title="${esc(p.error || (p.out_flow ? `transmits ${p.out_flow}` : ''))}">${esc(p.error || p.out_label || '')}</div>
     </div>${rxScrew(id, said, !!p.error)}
-    <section class="wbs-mod ir-mod p160-mod" data-pod="${id}" aria-label="${esc(`POD16${n ? ` #${n}` : ''} Stereo Audio Fader`)}" title="POD16 Stereo Audio Fader (1998|31)">
+    <section class="wbs-mod ir-mod p160-mod" data-pod="${id}" aria-label="${esc(`POD16${n ? ` #${n}` : ''} AutoFader`)}" title="POD16 AutoFader (1998|31)">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>POD16</span></div>
-      <div class="wbs-mod-does">Stereo Audio Fader</div>
+      <div class="wbs-mod-does">AutoFader</div>
       <div class="wbs-mod-grp ir-panel-grp${dim}">${panelHtml({ id }, POD16_PANEL, s, { in1: pick('in1'), in2: pick('in2') })}</div>
     </section></div>`;
   return pod;
