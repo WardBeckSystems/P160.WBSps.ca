@@ -52,7 +52,8 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     }
     let g = p["gain_db"].as_array().map(|v| v.iter().map(|x| format!("{:+.1} dB", x.as_f64().unwrap_or(-120.0))).collect::<Vec<_>>()).unwrap_or_default();
     Some(h.step(format!(
-        "{id} AutoFader: {} fade, {} s, {}, INPUT {} selected{}{}",
+        "{}: {} fade, {} s, {}, INPUT {} selected{}{}",
+        crate::shown_name(id),
         p["mode"].as_str().unwrap_or(""),
         p["time_s"].as_f64().unwrap_or(0.0),
         if p["manual"].as_bool().unwrap_or(false) { "MANUAL" } else { "AUTO" },

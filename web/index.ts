@@ -97,7 +97,7 @@ export class P160View {
     if (!id || !id.startsWith('POD16')) return null;
     const p = pods.of(id);
     const n = id.split('.')[1];
-    const module = `POD16${n ? ` #${n}` : ''} AutoFader`;
+    const module = `AutoFader${n ? ` #${n}` : ''}`;
     const does = 'Two MXL receivers into one transmitter (wbs-pod-…): LOG / CROSS / V-FADE, CUT … 2 s, DUCK, a DUCKER interrupt';
     const at = (key: string, value: unknown, shown: string, range: string, control: string): ApiTarget =>
       ({ module, does, control, value: shown, range, method: 'POST', path: '/api/pods', body: { id, [key]: value }, read: `/api/pods → pods["${id}"].${key}` });

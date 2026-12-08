@@ -55,9 +55,9 @@ export function pod16Html(id: string): string {
     <div class="wbs-mod-grp ir-rx p160-rx" data-title="RECEIVERS">
       <div class="ir-tx${p.error ? ' ir-tx-err' : ''}" title="${esc(p.error || (p.out_flow ? `transmits ${p.out_flow}` : ''))}">${esc(p.error || p.out_label || '')}</div>
     </div>${rxScrew(id, said, !!p.error)}
-    <section class="wbs-mod ir-mod p160-mod" data-pod="${id}" aria-label="${esc(`POD16${n ? ` #${n}` : ''} AutoFader`)}" title="POD16 AutoFader (1998|31)">
-      <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>POD16</span></div>
-      <div class="wbs-mod-does">AutoFader</div>
+    <section class="wbs-mod ir-mod p160-mod" data-pod="${id}" aria-label="${esc(`AutoFader${n ? ` #${n}` : ''}`)}" title="AutoFader (the POD16 of 1998|31)">
+      <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>AutoFader</span></div>
+      <div class="wbs-mod-does">Stereo Fader</div>
       <div class="wbs-mod-grp ir-panel-grp${dim}">${panelHtml({ id }, POD16_PANEL, s, { in1: pick('in1'), in2: pick('in2') })}</div>
     </section></div>`;
   return pod;
