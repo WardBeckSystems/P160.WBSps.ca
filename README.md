@@ -5,7 +5,7 @@ The P160 rack of the Ward-Beck XTM: five POD16 stereo audio faders, each with it
 The POD16 (Ward-Beck Systems, 1998|31, firmware POD16V101) is a unity-gain two-by-one stereo fader. Here it is two MXL
 receivers (INPUT 1, INPUT 2: any flow, 1 … 64 channels), the transition, and one MXL transmitter (`wbs-pod-pod16` …),
 as many channels as the wider input. The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap)
-does the audio (`apps/inserts/src/pods.rs`, `/api/pods`).
+does the audio (`rust/`, `/api/pods`).
 
 | On the POD16 | |
 |---|---|
@@ -27,5 +27,14 @@ Without the TAP the modules are dim. The rack polls and draws only while it is o
 One file per module: `web/POD16.ts` (the POD16), `web/FADER.ts` (its fader, the DUCKER and the bars); `web/kit.ts`
 the parts they share. `web/index.ts` assembles and drives the rack (the panel parts are the XTM's
 `src/modules/insert-rack.ts`), `web/pods.ts` polls the TAP, `web/p160.css` the fader.
+
+## Layout
+
+The face and the engine go together, one repo:
+
+| | |
+|---|---|
+| `web/` | the XTM face, mounted in [XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca) as `P160.WBSps.ca/` |
+| `rust/` | the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) plugin (crate `wbs-pods`, `/api/pods`), mounted in the Tap as `modules/P160.WBSps.ca/` and built in its workspace (it plugs into the Tap's `plugin/` contract) |
 
 Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
