@@ -30,6 +30,7 @@ impl Plugin for PodsPlugin {
 pub fn plug() {
     wbs_plugin::register(&PodsPlugin);
     wbs_plugin::path::provide(hop);
+    wbs_plugin::params::declare(params());
     // the POD16s receive again once the MXL engine is up
     std::thread::spawn(|| {
         std::thread::sleep(std::time::Duration::from_secs(3));
@@ -61,4 +62,55 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
         if p["duck"].as_bool().unwrap_or(false) { ", DUCK on (half-way)" } else { "" },
         if g.len() == 2 { format!(", gains INPUT 1 {} / INPUT 2 {}", g[0], g[1]) } else { String::new() },
     )))
+}
+
+/// The P160 rack's five POD16s (POD16, POD16.2 … POD16.5) for the registry (wbs_plugin::params: IS-07, IS-12, the
+/// API card, LOGIC): pods/<n>/…. A POD16 is made the first time it is set, so until then its values read nothing.
+pub fn params() -> Vec<wbs_plugin::params::Param> {
+    use wbs_plugin::params::Param;
+    const M: &str = "pods";
+    const A: &str = "/api/pods";
+    let mut v = Vec::new();
+    for n in 1..=5 {
+        let id = if n == 1 { "POD16".to_string() } else { format!("POD16.{n}") };
+        let (p, l, r) = (format!("pods/{n}"), id.clone(), format!("/pods/{id}"));
+        let b = |key: &str| format!(r#"{{"id": "{id}", "{key}": $v}}"#);
+        v.push(Param::options(M, format!("{p}/mode"), format!("{l} · MODE"), &["log", "cross", "v"]).read(A, format!("{r}/mode")).write(A, b("mode")));
+        v.push(Param::boolean(M, format!("{p}/manual"), format!("{l} · MANUAL")).read(A, format!("{r}/manual")).write(A, b("manual")));
+        v.push(Param::number(M, format!("{p}/input"), format!("{l} · INPUT"), 1.0, 2.0, "", 1.0).read(A, format!("{r}/select")));
+        v.push(Param::action(M, format!("{p}/input/1"), format!("{l} · INPUT 1")).write(A, format!(r#"{{"id": "{id}", "select": 1}}"#)).on_air());
+        v.push(Param::action(M, format!("{p}/input/2"), format!("{l} · INPUT 2")).write(A, format!(r#"{{"id": "{id}", "select": 2}}"#)).on_air());
+        v.push(Param::boolean(M, format!("{p}/duck"), format!("{l} · DUCK")).read(A, format!("{r}/duck")).write(A, b("duck")).on_air());
+        v.push(Param::number(M, format!("{p}/time"), format!("{l} · FADE TIME"), crate::TIME_MIN, crate::TIME_MAX, "s", 0.01).read(A, format!("{r}/time_s")).write(A, b("time_s")));
+        v.push(Param::number(M, format!("{p}/fader"), format!("{l} · FADER"), 0.0, 1.0, "", 0.01).read(A, format!("{r}/fader")).write(A, b("fader")).on_air());
+        v.push(Param::text(M, format!("{p}/in1"), format!("{l} · INPUT 1 SOURCE")).read(A, format!("{r}/in1")).write(A, b("in1")).on_air());
+        v.push(Param::text(M, format!("{p}/in2"), format!("{l} · INPUT 2 SOURCE")).read(A, format!("{r}/in2")).write(A, b("in2")).on_air());
+        v.push(Param::text(M, format!("{p}/duck_in"), format!("{l} · DUCKER SOURCE")).read(A, format!("{r}/duck_in")).write(A, b("duck_in")).on_air());
+    }
+    v
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn every_parameter_reads_a_value_and_its_body_parses() {
+        // made in memory only (a POST would save pods.json over the live Tap's)
+        for id in ["POD16", "POD16.2", "POD16.3", "POD16.4", "POD16.5"] {
+            crate::pod(id).unwrap();
+        }
+        let st = crate::status();
+        for p in super::params() {
+            if let Some((_, ptr)) = &p.get {
+                assert!(st.pointer(ptr).is_some(), "{} reads nothing at {ptr}", p.path);
+            }
+            let probe = match &p.kind {
+                wbs_plugin::params::Kind::Enum(o) => serde_json::json!(o[0]),
+                wbs_plugin::params::Kind::Text => serde_json::json!(""),
+                _ => serde_json::json!(0),
+            };
+            if p.set.is_some() {
+                p.body(&probe).unwrap_or_else(|e| panic!("{e}"));
+            }
+        }
+    }
 }
