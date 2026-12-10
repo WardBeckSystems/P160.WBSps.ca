@@ -1,4 +1,4 @@
-/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /** The P160 rack's FADER, the POD16's side module: one long fader, INPUT 1 at the bottom, INPUT 2 at the top; the DUCKER and the bars under it. */
 
 import { rxScrew, rxSlotOpen } from '../../src/modules/insert-rack';
