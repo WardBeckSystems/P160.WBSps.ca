@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "p160", "minModules": 10, "models": ["POD16", "AutoFader"]}
+  ],
+  "rust": {"crates": ["wbs-pods"]},
+  "api": [
+    {"path": "/api/pods", "keys": ["pods", "modes", "time_range"]}
+  ]
+}
