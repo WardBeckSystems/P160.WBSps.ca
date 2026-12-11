@@ -15,6 +15,7 @@
  * The TAP does the audio (apps/inserts pods.rs → /api/pods, flows wbs-pod-pod16 …); without it the modules are dim.
  */
 
+import { patchRack } from '../../src/modules/rack-patch';
 import { installKnobDefs, toT, fromT, rxScrewClick } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
 import { shownFrames, putVar } from '../../src/modules/visible-loop';
@@ -86,7 +87,8 @@ export class P160View {
     if (tapeBusy(this.el)) return;
     if (this.dragging || this.held.size) return; // the knob or fader in the hand keeps its element
     installPgDefs();
-    this.el.innerHTML = `<div class="wbs-bay ir-bay p160-bay">${P160_IDS.map(pairHtml).join('')}</div>`;
+    // only the modules that changed are drawn again (src/modules/rack-patch.ts)
+    patchRack(this.el, `<div class="wbs-bay ir-bay p160-bay">${P160_IDS.map(pairHtml).join('')}</div>`);
   }
 
   /** What a POD16 control is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
