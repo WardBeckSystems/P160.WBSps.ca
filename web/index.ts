@@ -18,7 +18,7 @@
 import { patchRack } from '../../src/modules/rack-patch';
 import { installKnobDefs, toT, fromT, rxScrewClick } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
-import { shownFrames, putVar } from '../../src/modules/visible-loop';
+import { shownFrames, putVar, drawWhenShown } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { pods } from './pods';
 import { MODES, FADE_TIME, pod16Html } from './POD16';
@@ -47,7 +47,7 @@ export class P160View {
     const seen = this.el; // lazy: polled and drawn only while on screen
     pods.onChange(() => this.render());
     pods.watch(seen);
-    racks.onChange(() => this.render()); // the flows the receivers offer
+    racks.onChange(drawWhenShown(seen, () => this.render())); // the flows the receivers offer
     racks.watch(seen);
     this.render();
     this.el.addEventListener('click', (e) => this.click(e));
