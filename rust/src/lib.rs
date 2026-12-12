@@ -228,6 +228,39 @@ pub fn status() -> Value {
     json!({"pods": pods, "time_range": [TIME_MIN, TIME_MAX], "modes": ["log", "cross", "v"], "max_channels": MAX_CHANNELS})
 }
 
+/// The devices the rack made (GET /api/plugins): the P160's POD16s, then any other made over the API. Cheap: each
+/// POD16's state under its lock.
+pub fn devices() -> Vec<wbs_plugin::Device> {
+    let pods: Vec<(String, Shared)> = lock(state()).iter().map(|(id, p)| (id.clone(), p.clone())).collect();
+    let mut v: Vec<wbs_plugin::Device> = P160.iter().filter(|id| !pods.iter().any(|(k, _)| k == *id)).map(|id| pod_device(id, None)).collect();
+    v.extend(pods.iter().map(|(id, p)| pod_device(id, Some(&lock(p)))));
+    v.sort_by_key(|d| pod_order(&d.id));
+    v
+}
+
+/// POD16 first, then POD16.2, POD16.3 … by number.
+fn pod_order(id: &str) -> u32 {
+    id.strip_prefix("POD16.").and_then(|n| n.parse().ok()).unwrap_or(1)
+}
+
+fn pod_device(id: &str, p: Option<&Pod>) -> wbs_plugin::Device {
+    let mut d = wbs_plugin::Device {
+        id: id.to_string(),
+        label: shown_name(id),
+        kind: "pod16".into(),
+        writes: vec![out_flow_id(id)],
+        endpoints: vec![format!("/api/pods#{id}")],
+        ..Default::default()
+    };
+    if let Some(p) = p {
+        d.on = p.stop.is_some();
+        d.reads = p.inputs.iter().chain(std::iter::once(&p.key)).filter(|f| !f.is_empty()).cloned().collect();
+        d.extra = json!({"mode": p.mode.name(), "manual": p.manual, "select": p.select, "duck": p.duck, "keyed": p.keyed,
+            "channels": p.channels, "rate": p.rate, "error": p.error});
+    }
+    d
+}
+
 /// Apply one POST; the reply is that POD16.
 pub fn post(d: &Map<String, Value>) -> Result<Value, String> {
     let id = d.get("id").and_then(Value::as_str).ok_or("id is missing")?.to_string();
@@ -632,6 +665,16 @@ mod tests {
         assert!(valid_id("POD16") && valid_id("POD16.10"));
         assert!(!valid_id("POD16.1") && !valid_id("POD17") && !valid_id("POD16.2.3"));
         assert_eq!(out_flow_id("POD16.3"), "wbs-pod-pod16-3");
+    }
+
+    #[test]
+    fn devices_the_p160_pod16s() {
+        let d = devices();
+        let ids: Vec<&str> = d.iter().map(|x| x.id.as_str()).collect();
+        assert_eq!(ids, P160);
+        assert_eq!(d[2].kind, "pod16");
+        assert_eq!(d[2].writes, ["wbs-pod-pod16-3"]);
+        assert_eq!(d[4].label, "AutoFader 5");
     }
 
     /// Run a fade to its end; the gains on the way (every 1 % of the time).
